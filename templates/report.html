@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Отчёт о плагиате — {{ submission.filename }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        .card { background: #fff; padding: 16px; margin-bottom: 16px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+        pre { background: #f8f8f8; padding: 10px; border-radius: 4px; overflow-x: auto; white-space: pre-wrap; }
+        .match { border-left: 4px solid #2a7ae2; padding-left: 12px; margin-bottom: 16px; }
+        .similarity { color: #c0392b; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Отчёт о плагиате</h1>
+    <div class="card">
+        <p><b>Проверяемое решение:</b> #{{ submission.id }} — {{ submission.filename }} (язык: {{ submission.language.code }})</p>
+        <p><b>Статус отчёта:</b> {{ report.status }}</p>
+    </div>
+
+    {% if matches %}
+        {% for m in matches %}
+        <div class="card match">
+            <h3>Совпадение с решением: {{ m.matched_filename }} (автор: {{ m.matched_author }})</h3>
+            <p>Схожесть: <span class="similarity">{{ m.similarity }}%</span></p>
+            <p>Строки в проверяемом решении: {{ m.src_start }}–{{ m.src_end }}</p>
+            <p>Строки в найденном решении: {{ m.dst_start }}–{{ m.dst_end }}</p>
+            <h4>Фрагмент проверяемого решения:</h4>
+            <pre>{{ m.src_fragment }}</pre>
+            <h4>Фрагмент найденного решения:</h4>
+            <pre>{{ m.dst_fragment }}</pre>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="card">Совпадений не найдено.</div>
+    {% endif %}
+
+    <a href="{{ url_for('index') }}">← На главную</a>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Антиплагиат — главная</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; color: #333; }
+        h1, h2 { color: #222; }
+        .card { background: #fff; padding: 20px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+        .flash.success { color: #1e7e34; background: #d4edda; padding: 10px; border-radius: 4px; }
+        .flash.error { color: #bd2130; background: #f8d7da; padding: 10px; border-radius: 4px; }
+        table { border-collapse: collapse; width: 100%; margin-top: 10px; }
+        th, td { border: 1px solid #e0e0e0; padding: 10px; text-align: left; }
+        th { background: #f0f0f0; font-weight: bold; }
+        tr:hover { background: #fafafa; }
+        input, textarea, select { width: 100%; box-sizing: border-box; margin-bottom: 10px; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; }
+        button { padding: 10px 16px; cursor: pointer; background: #2a7ae2; color: #fff; border: none; border-radius: 4px; font-size: 14px; }
+        button:hover { background: #1b5bb8; }
+        button.danger { background: #c0392b; }
+        button.danger:hover { background: #962d22; }
+        a { color: #2a7ae2; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .actions a { margin-right: 5px; }
+        .inline-form { display: inline; }
+    </style>
+</head>
+<body>
+    <h1>Антиплагиат для задач на программирование</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="card">
+                {% for category, message in messages %}
+                    <p class="flash {{ category }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    {% if current_user %}
+        <div class="card">
+            <p><b>Вы вошли как:</b> {{ current_user.username }} (<a href="{{ url_for('logout') }}">выйти</a>)</p>
+        </div>
+    {% else %}
+        <div class="card">
+            <h2>Вход в аккаунт</h2>
+            <form method="post">
+                <input type="hidden" name="action" value="login">
+                <input name="username" placeholder="Логин" required>
+                <input name="password" placeholder="Пароль" required>
+                <button type="submit">Войти</button>
+            </form>
+            <h2 style="margin-top:20px;">Регистрация</h2>
+            <form method="post">
+                <input type="hidden" name="action" value="register">
+                <input name="username" placeholder="Логин" required>
+                <input name="email" placeholder="Email" required>
+                <input name="password" placeholder="Пароль" required>
+                <button type="submit">Зарегистрироваться</button>
+            </form>
+        </div>
+    {% endif %}
+
+    {% if current_user %}
+        <div class="card">
+            <h2>Загрузка решения</h2>
+            <form method="post">
+                <input type="hidden" name="action" value="upload">
+                <select name="language" required>
+                    <option value="python">Python</option>
+                    <option value="cpp">C++</option>
+                </select>
+                <input name="filename" placeholder="Имя файла (например, sol.py)" required>
+                <textarea name="source_code" rows="6" placeholder="Исходный код" required></textarea>
+                <button type="submit">Загрузить</button>
+            </form>
+        </div>
+    {% else %}
+        <div class="card">
+            <p>Чтобы загрузить или удалить решение, войдите в аккаунт.</p>
+        </div>
+    {% endif %}
+
+    <div class="card">
+        <h2>Загруженные решения</h2>
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Пользователь</th>
+                <th>Язык</th>
+                <th>Файл</th>
+                <th>Время</th>
+                <th>Действие</th>
+            </tr>
+            {% for s in submissions %}
+            <tr>
+                <td>{{ s.id }}</td>
+                <td>{{ s.author.username if s.author else s.user_id }}</td>
+                <td>{{ s.language.code if s.language else s.language_id }}</td>
+                <td>{{ s.filename }}</td>
+                <td>{{ s.uploaded_at }}</td>
+                <td class="actions">
+                    {% if s.report %}
+                        <a href="{{ url_for('report', submission_id=s.id) }}">Отчёт</a> |
+                    {% endif %}
+                    <a href="{{ url_for('check', submission_id=s.id) }}">Перестроить отчёт</a>
+                    {% if current_user and s.user_id == current_user.id %}
+                        |
+                        <form class="inline-form" method="post" action="{{ url_for('delete', submission_id=s.id) }}">
+                            <button type="submit" class="danger" onclick="return confirm('Удалить решение #{{ s.id }}?');">Удалить</button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</body>
+</html>
